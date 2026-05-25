@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visor 3D Interactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #00f2fe;
+      --secondary: #4facfe;
+      --bg-dark: #0f172a;
+      --glass-bg: rgba(15, 23, 42, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(79, 172, 254, 0.15), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(0, 242, 254, 0.15), transparent 25%);
+      height: 100vh;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* Ambient animated background elements */
+    .ambient-light {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: 0;
+      animation: float 10s infinite alternate;
+    }
+
+    .light-1 {
+      width: 400px;
+      height: 400px;
+      background: rgba(79, 172, 254, 0.3);
+      top: -100px;
+      left: -100px;
+    }
+
+    .light-2 {
+      width: 500px;
+      height: 500px;
+      background: rgba(139, 92, 246, 0.2);
+      bottom: -150px;
+      right: -100px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 50px) scale(1.1); }
+    }
+
+    model-viewer {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      z-index: 1;
+      --poster-color: transparent;
+    }
+
+    /* Hotspot container */
+    .hotspot {
+      background: transparent;
+      border: none;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      outline: none;
+    }
+
+    /* The glowing dot */
+    .hotspot-dot {
+      width: 20px;
+      height: 20px;
+      background: var(--primary);
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 0 15px var(--primary);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .hotspot-dot::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      right: -5px;
+      bottom: -5px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      animation: pulse 2s linear infinite;
+      opacity: 0.5;
+    }
+
+    .hotspot:hover .hotspot-dot {
+      transform: scale(1.2);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+
+    /* The Tooltip / Message Balloon */
+    .tooltip {
+      position: absolute;
+      bottom: 35px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px) scale(0.9);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      width: max-content;
+      max-width: 250px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 10;
+      text-align: left;
+    }
+
+    /* Little arrow pointing to the dot */
+    .tooltip::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px;
+      height: 12px;
+      background: var(--glass-bg);
+      border-right: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .hotspot.active .tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .tooltip-header {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tooltip-body {
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+
+    /* UI Header Overlay */
+    .ui-header {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 20px 30px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .ui-header h1 {
+      font-weight: 600;
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    
+    .ui-header p {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      max-width: 350px;
+      line-height: 1.5;
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 768px) {
+      .ui-header {
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        padding: 15px 20px;
+      }
+      .ui-header p {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-light light-1"></div>
+  <div class="ambient-light light-2"></div>
+
+  <div class="ui-header">
+    <h1>Inspección 3D Interactiva</h1>
+    <p>Gira el modelo y haz clic en los puntos para ver más información. Haz clic en el modelo para agregar nuevos puntos.</p>
+  </div>
+
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+
+  <model-viewer
+    id="carViewer"
+    src="/models/free_bmw_m3_e30.glb"
+    camera-controls
+    auto-rotate
+    shadow-intensity="1.5"
+    exposure="1.2"
+    environment-image="neutral"
+  >
+    <!-- HOTSPOT 1 -->
+    <button class="hotspot" slot="hotspot-engine" data-position="0 0.8 1.2" data-normal="0 1 0">
+      <div class="hotspot-dot"></div>
+      <div class="tooltip">
+        <div class="tooltip-header">Motor Central</div>
+        <div class="tooltip-body">Unidad de potencia de alto rendimiento con optimización aerodinámica y tecnología avanzada.</div>
+      </div>
+    </button>
+
+    <!-- HOTSPOT 2 -->
+    <button class="hotspot" slot="hotspot-wheel" data-position="1 0.2 1" data-normal="0 1 0">
+      <div class="hotspot-dot"></div>
+      <div class="tooltip">
+        <div class="tooltip-header">Sistema de Suspensión</div>
+        <div class="tooltip-body">Llantas de aleación ligera con frenos de disco de carbono ventilados.</div>
+      </div>
+    </button>
+  </model-viewer>
+
+  <script>
+    const viewer = document.querySelector("#carViewer");
+    let count = 0;
+
+    // Toggle tooltips on click
+    document.addEventListener("click", (e) => {
+      const clickedHotspot = e.target.closest('.hotspot');
+      
+      // Close all other hotspots
+      document.querySelectorAll('.hotspot').forEach(btn => {
+        if (btn !== clickedHotspot) {
+          btn.classList.remove('active');
+        }
+      });
+
+      // Toggle the clicked one
+      if (clickedHotspot) {
+        clickedHotspot.classList.toggle('active');
+        e.stopPropagation();
+      }
+    });
+
+    // Add new hotspots when clicking the model
+    viewer.addEventListener("click", (event) => {
+      // If we clicked on an existing hotspot or its tooltip, do not create a new one
+      if (event.target.closest('.hotspot')) return;
+
+      const hit = viewer.positionAndNormalFromPoint(event.clientX, event.clientY);
+
+      if (!hit) {
+        return; // Clicked outside the model
+      }
+
+      const button = document.createElement("button");
+      button.slot = `hotspot-new-${count++}`;
+      button.className = "hotspot";
+      button.dataset.position = `${hit.position.x} ${hit.position.y} ${hit.position.z}`;
+      button.dataset.normal = `${hit.normal.x} ${hit.normal.y} ${hit.normal.z}`;
+
+      // Structure of the dynamic hotspot
+      button.innerHTML = `
+        <div class="hotspot-dot"></div>
+        <div class="tooltip">
+          <div class="tooltip-header">Nuevo Punto ${count}</div>
+          <div class="tooltip-body">Has mapeado esta coordenada: <br>X: ${hit.position.x.toFixed(2)}<br>Y: ${hit.position.y.toFixed(2)}<br>Z: ${hit.position.z.toFixed(2)}</div>
+        </div>
+      `;
+
+      viewer.appendChild(button);
+      
+      // Automatically activate the newly created hotspot
+      setTimeout(() => {
+        button.classList.add('active');
+      }, 50);
+    });
+  </script>
+</body>
+</html>
