@@ -1,0 +1,43 @@
+:root {
+  --accent: #e53935;
+  --accent-soft: rgba(229, 57, 53, 0.15);
+  --accent-border: rgba(229, 57, 53, 0.4);
+  --hotspot: #e53935;
+  --hotspot-soft: rgba(229, 57, 53, 0.15);
+  --hotspot-border: rgba(229, 57, 53, 0.45);
+  --bg: #0a0c10;
+  /* Mobile-first: solid panels, no blur (better perf + readability) */
+  --surface: rgba(18, 22, 32, 0.96);
+  --surface-muted: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 6px rgba(0, 0, 0, 0.22);
+  --text-primary: #f0f2f5;
+  --text-secondary: #a8b0be;
+  --text-muted: #6b7380;
+  --glass-blur: none;
+  --dot-size: 18px;
+  --panel-width: 300px;
+  --header-height: 72px;
+  --specs-width: 280px;
+  --sidebar-width: 220px;
+}
+
+@media (min-width: 769px) and (hover: hover) {
+  :root {
+    --surface: rgba(14, 18, 28, 0.78);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --glass-blur: blur(10px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --surface: rgba(18, 22, 32, 0.98);
+    --glass-blur: none;
+  }
+}

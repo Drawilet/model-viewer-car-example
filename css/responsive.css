@@ -1,0 +1,122 @@
+@media (max-width: 768px) {
+  :root {
+    --dot-size: 20px;
+    --specs-width: calc(100vw - 32px);
+    --header-height: 64px;
+    --surface: rgba(18, 22, 32, 0.98);
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .header {
+    padding: 12px 16px;
+  }
+
+  .header-subtitle {
+    font-size: 0.82rem;
+  }
+
+  .welcome {
+    align-items: flex-end;
+    padding: 16px;
+  }
+
+  .welcome-card {
+    border-radius: 16px 16px 0 0;
+  }
+
+  .detail-sheet {
+    left: 12px;
+    right: 12px;
+    max-height: min(38vh, 220px);
+  }
+
+  .detail-sheet.has-image {
+    max-height: min(60vh, 420px);
+  }
+
+  .detail-sheet-body {
+    flex-direction: column;
+  }
+
+  .detail-sheet-figure {
+    flex: none;
+    max-width: none;
+    width: 100%;
+  }
+
+  .detail-sheet-image {
+    max-height: 180px;
+  }
+
+  .image-lightbox {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .image-lightbox-panel {
+    width: 100%;
+    max-height: 94vh;
+    padding: 12px;
+    background: var(--surface);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .image-lightbox-image {
+    max-height: calc(94vh - 120px);
+  }
+
+  .overview-modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .overview-panel {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .specs-panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .bottom-bar {
+    left: 12px;
+    right: 12px;
+    padding: 6px;
+  }
+
+  .toolbar-btn {
+    padding: 0 12px;
+    font-size: 0.82rem;
+  }
+
+  .view-btn {
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 769px) {
+  .parts-panel {
+    left: 50%;
+    right: auto;
+    width: min(420px, calc(100vw - 48px));
+    transform: translate(-50%, 100%);
+    border-radius: 16px;
+    bottom: calc(var(--toolbar-height) + 28px + env(safe-area-inset-bottom, 0px));
+    max-height: min(60vh, 480px);
+  }
+
+  .parts-sheet.open .parts-panel {
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+  :root {
+    --specs-width: 240px;
+  }
+}
